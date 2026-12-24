@@ -1,0 +1,7 @@
+{
+  "prompt": "Our cache is supposed to keep the most recently used items, but the item we read most often keeps disappearing from it. Saving a new value for something already in the cache also seems to throw out other items. Please fix the cache.",
+  "tags": [
+    "data-structure",
+    "two-bugs"
+  ]
+}

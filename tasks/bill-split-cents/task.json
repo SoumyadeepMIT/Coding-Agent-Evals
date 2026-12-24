@@ -1,0 +1,7 @@
+{
+  "prompt": "When three people split a $100.00 bill, the shares add up to $99.99. Shares must always add up to the bill exactly, and nobody should pay more than one cent more than anybody else. Amounts are integers in cents. Tips are part of what gets split.",
+  "tags": [
+    "arithmetic",
+    "multi-file"
+  ]
+}

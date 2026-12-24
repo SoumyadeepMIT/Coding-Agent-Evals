@@ -1,0 +1,7 @@
+{
+  "prompt": "Two customers share one server process. After customer A turned on dark mode, customer B got dark mode too, although B never changed anything. Please find out why and fix it.",
+  "tags": [
+    "shared-state",
+    "multi-file"
+  ]
+}

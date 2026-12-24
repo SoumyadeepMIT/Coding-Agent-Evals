@@ -1,0 +1,7 @@
+{
+  "prompt": "The scheduler offers slots when I am actually busy. It happened on a day with a long workshop that had a short call in the middle of it. Times are minutes since midnight. Please fix it.",
+  "tags": [
+    "algorithm",
+    "multi-file"
+  ]
+}

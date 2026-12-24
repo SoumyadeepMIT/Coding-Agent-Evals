@@ -1,0 +1,7 @@
+{
+  "prompt": "We export contacts to CSV and import them again. People with a nickname in quotes, such as Dwayne \"The Rock\" Johnson, come back without the quotes. Everyone else is fine. Please fix it.",
+  "tags": [
+    "parsing",
+    "single-file"
+  ]
+}

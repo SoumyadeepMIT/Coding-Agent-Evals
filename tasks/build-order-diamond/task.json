@@ -1,0 +1,7 @@
+{
+  "prompt": "Our build tool refuses to build the app and reports a dependency cycle, but there is no cycle: app needs ui and api, and both of those need core. Real cycles must still be reported.",
+  "tags": [
+    "graph",
+    "keep-behaviour"
+  ]
+}
