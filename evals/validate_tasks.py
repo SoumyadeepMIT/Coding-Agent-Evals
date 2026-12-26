@@ -1,6 +1,7 @@
 """Checks that every task is fair before you spend money on it. Provided for you.
 
-  uv run python -m evals.validate_tasks          (runs locally: these are your own files, not the model's)
+  uv run python -m evals.validate_tasks                (runs locally: these are your own files, not the model's)
+  uv run python -m evals.validate_tasks final-tasks    (checks another folder)
 
 For each task:
   null test    the untouched repo must FAIL the hidden tests, or the task is already solved
@@ -13,10 +14,11 @@ import sys
 import tempfile
 from pathlib import Path
 
-TASKS = Path(__file__).resolve().parent.parent / "tasks"
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def hidden_tests(task: Path, with_solution: bool) -> tuple[int, str]:
+    tests = json.loads((task / "task.json").read_text()).get("tests", [])
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "work"
         shutil.copytree(task / "repo", work)
@@ -24,15 +26,15 @@ def hidden_tests(task: Path, with_solution: bool) -> tuple[int, str]:
             shutil.copytree(task / "solution", work, dirs_exist_ok=True)
         shutil.copytree(task / "hidden", work, dirs_exist_ok=True)
         r = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(work)],
-            cwd=work, capture_output=True, text=True, timeout=60,
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(work), *tests],
+            cwd=work, capture_output=True, text=True, timeout=180,
         )
         return r.returncode, r.stdout + r.stderr
 
 
-def main() -> int:
+def main(folder: str = "tasks") -> int:
     bad = 0
-    tasks = sorted(p for p in TASKS.iterdir() if p.is_dir())
+    tasks = sorted(p for p in (ROOT / folder).iterdir() if p.is_dir())
     for task in tasks:
         problems = []
         meta = json.loads((task / "task.json").read_text())
@@ -55,4 +57,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(*sys.argv[1:2]))

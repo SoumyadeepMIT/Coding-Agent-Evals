@@ -6,6 +6,10 @@ PRICES = {
         "small": (0.10, 0.50, 0.125, 0.01),  # prompt up to 100,000 tokens
         "large": (0.50, 2.50, 0.625, 0.05),  # prompt over 100,000 tokens
     },
+    "claude-sonnet-5-6": {
+        "small": (2.00, 10.00, 2.50, 0.10),
+        "large": (2.00, 10.00, 2.50, 0.10),  # same price for long prompts
+    },
 }
 
 

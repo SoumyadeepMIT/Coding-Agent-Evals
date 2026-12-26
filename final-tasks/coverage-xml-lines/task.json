@@ -1,0 +1,11 @@
+{
+  "prompt": "The XML report from coverage has two problems.\n\n1. With source = project, testing, where both folders have a package called settings, the report lists only one of the two settings/__init__.py files. The numbers at the top (lines-valid, lines-covered) still count both, so they don't match the lines in the file. Every measured file should be in the report.\n2. The contexts option is ignored. Coverage.xml_report(contexts=[\"test_login\"]) shows lines as run that only ran in other contexts. The text, JSON and HTML reports do this right. The LCOV report has the same problem as XML.\n\nPlease fix both.",
+  "tags": [
+    "open-source",
+    "large-repo",
+    "reports"
+  ],
+  "tests": [
+    "checks/test_report_lines.py"
+  ]
+}

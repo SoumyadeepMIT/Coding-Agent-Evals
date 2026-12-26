@@ -1,0 +1,10 @@
+{
+  "prompt": "Some images and data streams in older PDF files come out garbled with pypdf. All of them are compressed with /LZWDecode and have /DecodeParms like << /Predictor 15 /Colors 3 /Columns 5 >>. LZW streams without a predictor are fine, and /FlateDecode streams with exactly the same /DecodeParms are fine too. Please fix it, so that LZW streams treat /DecodeParms the same way as Flate streams, including the errors for settings that aren't valid.",
+  "tags": [
+    "open-source",
+    "files"
+  ],
+  "tests": [
+    "tests/test_lzw_prediction.py"
+  ]
+}

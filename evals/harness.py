@@ -4,6 +4,7 @@
 """
 import argparse
 import json
+import shlex
 import shutil
 import tempfile
 import time
@@ -26,9 +27,11 @@ def grade(task_dir: Path, workspace: Path) -> bool:
         work = Path(tmp) / "work"
         shutil.copytree(workspace, work)
         shutil.copytree(task_dir / "hidden", work, dirs_exist_ok=True)
+        # A big project names the test files to run. Small tasks run everything.
+        tests = json.loads((task_dir / "task.json").read_text()).get("tests", ["."])
         code, _ = sandbox.run(
-            "python3 -m pytest -q --noconftest -c /dev/null --rootdir . .",
-            str(work), timeout=60,
+            f"python3 -m pytest -q --noconftest -c /dev/null --rootdir . {shlex.join(tests)}",
+            str(work), timeout=180,
         )
         return code == 0
 
@@ -61,16 +64,16 @@ def run_task(task_dir: Path, client, model: str, out_dir: Path, repeat: int = 0)
 
 
 def print_summary(rows: list[dict]) -> None:
-    print(f"\n{'task':<26}{'passed':>8}{'steps':>8}{'seconds':>9}{'cost':>10}")
+    print(f"\n{'task':<32}{'passed':>8}{'steps':>8}{'seconds':>9}{'cost':>10}")
     for task in sorted({r["task"] for r in rows}):
         done = [r for r in rows if r["task"] == task and r["status"] != "error"]
         if not done:
-            print(f"{task:<26}{'error':>8}")
+            print(f"{task:<32}{'error':>8}")
             continue
         n = len(done)
         passed = sum(r["status"] == "pass" for r in done)
         cost = sum(r["cost"] or 0 for r in done) / n
-        print(f"{task:<26}{f'{passed}/{n}':>8}{sum(r['steps'] for r in done) / n:>8.1f}"
+        print(f"{task:<32}{f'{passed}/{n}':>8}{sum(r['steps'] for r in done) / n:>8.1f}"
               f"{sum(r['seconds'] for r in done) / n:>9.1f}{f'${cost:.4f}':>10}")
 
     done = [r for r in rows if r["status"] != "error"]
@@ -90,9 +93,10 @@ def main() -> None:
     parser.add_argument("--model", default="claude-haiku-5-5")
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--task", help="run only this task")
+    parser.add_argument("--folder", default=TASKS.name, help="tasks (default), or final-tasks for the final score")
     args = parser.parse_args()
 
-    tasks = sorted(p for p in TASKS.iterdir() if p.is_dir() and args.task in (None, p.name))
+    tasks = sorted(p for p in (ROOT / args.folder).iterdir() if p.is_dir() and args.task in (None, p.name))
     if not tasks:
         parser.error(f"no task called {args.task}")
     out_dir = RUNS / args.name
@@ -109,7 +113,8 @@ def main() -> None:
                 rows.append(row)
                 f.write(json.dumps(row) + "\n")
                 f.flush()  # save each row right away, in case you stop the run
-                print(f"{row['status']:<6}{row['task']} (attempt {repeat + 1})")
+                note = "" if row["stop"] == "done" else f" [{row['stop'][:80]}]"
+                print(f"{row['status']:<6}{row['task']} (attempt {repeat + 1}){note}")
     print_summary(rows)
 
 

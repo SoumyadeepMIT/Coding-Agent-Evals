@@ -1,0 +1,11 @@
+{
+  "prompt": "I have a Node class with a children relationship to itself. I load a node with options(selectinload(Node.children.and_(Node.data == \"a\"))). That should filter the children of that node and nothing else, but when I then go to the children of those children, they are filtered by data == \"a\" too, although I never asked for that.\n\nCriteria from and_() should only apply to the relationship load that they were written for. Please fix it for all the loader options, also when they are chained. with_loader_criteria() should keep working as it does now.",
+  "tags": [
+    "open-source",
+    "large-repo",
+    "sql"
+  ],
+  "tests": [
+    "checks/test_criteria_one_level.py"
+  ]
+}

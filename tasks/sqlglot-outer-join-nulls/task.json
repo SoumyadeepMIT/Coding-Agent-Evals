@@ -1,0 +1,12 @@
+{
+  "prompt": "optimize() gives me a query that returns too many rows. All columns in my schema are declared as not null, for example {\"l\": {\"k\": exp.DataType.build(\"INT\", nullable=False)}, ...}. For SELECT l.k FROM l LEFT JOIN r ON l.k = r.k WHERE r.flag OR NOT r.flag the optimized query has no WHERE anymore, so I also get the rows of l that have no match in r. I get wrong results with other kinds of joins and with subqueries too. Please fix it. Filters that really are always true should still be removed.",
+  "tags": [
+    "open-source",
+    "large-repo",
+    "sql"
+  ],
+  "tests": [
+    "tests/test_outer_join_nulls.py",
+    "tests/test_optimizer.py"
+  ]
+}

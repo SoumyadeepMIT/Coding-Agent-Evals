@@ -18,7 +18,24 @@ settings-leak                  1/1     5.0      8.5
 Success: 6/6 = 100% (95% range 61% to 100%)
 ```
 
-*Claude Haiku 5.5, one attempt per task, December 23, 2026.* These six starter tasks are too easy to tell a good agent from a better one. A larger and harder set is the next step.
+*Claude Haiku 5.5, one attempt per task, December 23, 2026.* These six starter tasks are easy. The other 19 are harder, and most of them are real bugs from open-source projects.
+
+## Results
+
+| | Tasks | Passed | 95% interval |
+| --- | --- | --- | --- |
+| Development tasks, baseline | 17 | 39/51 (76%) | 63% to 86% |
+| Held-out tasks, first version | 8 | 29/40 (73%) | 57% to 84% |
+| Held-out tasks, best version | 8 | 30/40 (75%) | 60% to 86% |
+
+*Claude Haiku 5.5, December 2026. A held-out run of 40 attempts cost about $1.*
+
+I ran six experiments: tool descriptions, a higher step limit, two system prompts, more thinking and a larger model. Only the better tool description was kept, and it made no measurable difference on held-out tasks. The failures were more useful than the scores:
+
+- **The agent tests the cases it thinks of.** The bugs it misses are in the cases it does not think of.
+- **It can break working behaviour without noticing.** On one task, four of five attempts fixed the reported bug but broke something else.
+
+[EXPERIMENTS.md](EXPERIMENTS.md) has every experiment, including the ones that failed.
 
 ## How it works
 
@@ -96,7 +113,7 @@ Describe the symptom in the prompt, not the cause or the file.
 
 - [x] Agent loop, file tools and sandboxed commands
 - [x] Harness with hidden tests, cost tracking and confidence intervals
-- [ ] 50+ harder tasks, split into development and held-out sets
-- [ ] Logged experiments that improve the held-out success rate
+- [x] 25 tasks: 17 for development, 8 kept apart for the final score
+- [x] Six logged experiments and a final score on held-out tasks ([EXPERIMENTS.md](EXPERIMENTS.md))
 - [ ] Prompt caching, an MCP code-search tool and prompt-injection tests
 - [ ] Results on a public benchmark

@@ -1,0 +1,11 @@
+{
+  "prompt": "After session.execute(update(...)) the objects that are already loaded in my session sometimes don't match the database anymore. For example, update(A).values(x=A.y, y=A.x) swaps the two columns in the database, but on the loaded objects both attributes end up with the same value. I've also seen objects get new values although the where() didn't match their row, and delete(...) with a where() has that problem too. NULLs seem to make it worse.\n\nPlease find out where the session and the database can disagree and fix it, for synchronize_session \"evaluate\", \"fetch\" and \"auto\". After the statement every loaded attribute must either have the value from the database or be expired, so that it's read again when I use it. Values that can be worked out in Python should still be updated without another query. Comparing with SQLite is fine.",
+  "tags": [
+    "open-source",
+    "large-repo",
+    "sql"
+  ],
+  "tests": [
+    "checks/test_session_matches_database.py"
+  ]
+}

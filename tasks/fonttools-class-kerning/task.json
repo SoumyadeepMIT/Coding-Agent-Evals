@@ -1,0 +1,12 @@
+{
+  "prompt": "Some of my kerning rules have no effect in the compiled font. With this feature code, compiled by fontTools.feaLib:\n\nfeature kern {\n    pos [A] [T] -50;\n    pos [A Aacute] [V] -100;\n} kern;\n\nA followed by V should be kerned by -100, but it gets 0. Aacute followed by V is fine. It happens whenever the same glyph is in different classes in different class kerning rules, also when the classes overlap on the right side. A text shaper stops at the first subtable that covers the left glyph, so later rules are never reached. Please fix it so that every rule works. If two rules with different classes cover the same pair, the first one should win, as it does now. An explicit \"subtable;\" statement must keep working as it does today: rules after it can still be hidden by the ones before it.",
+  "tags": [
+    "open-source",
+    "large-repo",
+    "fonts"
+  ],
+  "tests": [
+    "Tests/otlLib/class_kerning_test.py",
+    "Tests/otlLib/builder_test.py"
+  ]
+}

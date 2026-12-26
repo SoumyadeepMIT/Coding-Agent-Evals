@@ -1,0 +1,8 @@
+{
+  "prompt": "I changed a level 1 region's goal from 50 to 75. The level 2 regions under it still add up to 50 (20, 10 and 20). They should now be 30, 15 and 30. Please make the goals tie up at every level after a change.",
+  "tags": [
+    "hierarchy",
+    "project-rules",
+    "multi-file"
+  ]
+}

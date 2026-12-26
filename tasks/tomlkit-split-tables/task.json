@@ -1,0 +1,17 @@
+{
+  "prompt": "tomlkit has problems with TOML files where one table is written in several places, for example [tool.a], then [other], then [tool] or [tool.b].\n\n1. Changing keys loses data. When I call doc[\"tool\"].update({...}) or set one key of such a table, other keys of the table that I didn't touch can disappear.\n2. If I add a new key to such a table and then delete or replace it through the same table object, I get an error or a wrong result.\n3. dumps(parse(text)) moves tables around when a [[list]] stands between the parts, for example [tool.poetry], [[plugins]], [tool.other]. The output should be exactly the input.\n4. If a [[list]] inside a table is itself written in several places with other tables in between, doc.value and doc == {...} only see the last entries. doc.unwrap() is right.\n\nPlease fix all four.",
+  "tags": [
+    "open-source",
+    "parsing"
+  ],
+  "tests": [
+    "tests/test_split_tables.py",
+    "tests/test_api.py",
+    "tests/test_build.py",
+    "tests/test_items.py",
+    "tests/test_parser.py",
+    "tests/test_toml_document.py",
+    "tests/test_types.py",
+    "tests/test_write.py"
+  ]
+}

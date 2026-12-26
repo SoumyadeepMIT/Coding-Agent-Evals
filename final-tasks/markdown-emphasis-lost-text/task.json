@@ -1,0 +1,12 @@
+{
+  "prompt": "Some lines with * and _ lose part of their text when they are rendered. For example:\n\nmarkdown.markdown(\"aa*a**a*.z\") gives <p>aa*a<strong>a</strong>z</p>. The dot is gone. It should be <p>aa<em>a**a</em>.z</p>.\nmarkdown.markdown(\"a*b**a*aaz\") gives <p>a*b<strong>a</strong>az</p>, with one letter missing. It should be <p>a<em>b**a</em>aaz</p>.\n\nI see this with other mixes of * and _ too. No text may ever be lost, whatever the line looks like. When a line loses text now, the right output is what CommonMark gives for it. Lines that already give the same output as CommonMark must not change.",
+  "tags": [
+    "open-source",
+    "markdown",
+    "parser"
+  ],
+  "tests": [
+    "tests/test_no_lost_text.py",
+    "tests/test_syntax/inline/test_emphasis.py"
+  ]
+}

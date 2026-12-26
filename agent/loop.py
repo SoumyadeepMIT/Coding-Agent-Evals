@@ -27,8 +27,8 @@ def run_agent(client, model: str, prompt: str, root: str, max_steps: int = 30) -
 
     for step in range(1, max_steps + 1):
         response = client.messages.create(
-            model=model, max_tokens=16000, system=SYSTEM,
-            tools=TOOLS, messages=messages,
+            model=model, max_tokens=32000, timeout=900, system=SYSTEM,
+            tools=TOOLS, cache_control={"type": "ephemeral"}, messages=messages,
         )
         call = {key: getattr(response.usage, key) or 0 for key in usage}
         calls.append(call)

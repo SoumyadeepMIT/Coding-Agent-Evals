@@ -1,0 +1,11 @@
+{
+  "prompt": "When I combine expressions with & (Each), the limits on repetition don't work. ZeroOrMore(word, max=2) & Literal(\"!\") accepts \"a b c !\", but it should fail, because at most two words are allowed. OneOrMore(word, max=2) and word[..., 2] have the same problem. Outside of & the limits work.\n\nThere is a second problem in the same place: ZeroOrMore(Word(alphas)) & OneOrMore(Word(nums)) & Literal(\"!\") rejects \"a 1 !\" with \"Missing one or more required elements\", although there is a number. \"1 a !\" works.\n\nPlease fix both.",
+  "tags": [
+    "open-source",
+    "parsing"
+  ],
+  "tests": [
+    "tests/test_each_limits.py",
+    "tests/test_unit_short.py"
+  ]
+}

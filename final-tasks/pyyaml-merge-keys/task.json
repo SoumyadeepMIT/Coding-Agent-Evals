@@ -1,0 +1,11 @@
+{
+  "prompt": "Merge keys (<<) in YAML files give wrong values since the last release. Three examples:\n\nyaml.safe_load(\"m: {<<: [{sk: 1}, {sk: 2}]}\") gives sk = 2. In a list, the earlier mapping should win, so it should be 1.\nyaml.safe_load(\"{t: &t {x: 0}, a: {b: &s {<<: *t, x: 1}}, c: {<<: *s}}\")[\"c\"] gives x = 0. It should be 1, because s has its own x and a mapping's own keys win over merged ones.\nyaml.safe_load(\"{<<: {a: nope}, <<: {b: yep}}\") gives both a and b. When a mapping has more than one << key, only the last one should count, so it should be {\"b\": \"yep\"}.\n\nPlease make these rules hold for every combination, also when mappings merge other mappings that have merges of their own. Two things work now and must stay: mappings that merge themselves still load, and files that repeat the same merges many times still load fast.",
+  "tags": [
+    "open-source",
+    "yaml"
+  ],
+  "tests": [
+    "tests/test_merge.py",
+    "tests/test_merge_reference.py"
+  ]
+}

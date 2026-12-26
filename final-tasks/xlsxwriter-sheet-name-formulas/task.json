@@ -1,0 +1,11 @@
+{
+  "prompt": "Formulas that point to a sheet whose name looks like a function are changed when I save them. With a sheet called GROUPBY(2026), worksheet.write_formula(\"A1\", \"='GROUPBY(2026)'!A1\") saves the formula as '_xlfn.GROUPBY(2026)'!A1, so Excel can't find the sheet. The formula is also saved as a dynamic array formula, which it isn't. The same happens with other function names, and with STDEV.S and similar ones when use_future_functions is on.\n\nSheet names must be saved as I write them. Real functions in the same formula must still get their prefix, and text in double quotes must still be left alone.",
+  "tags": [
+    "open-source",
+    "large-repo",
+    "spreadsheets"
+  ],
+  "tests": [
+    "checks/test_sheet_name_formulas.py"
+  ]
+}

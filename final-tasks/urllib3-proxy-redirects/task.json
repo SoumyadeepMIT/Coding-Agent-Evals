@@ -1,0 +1,11 @@
+{
+  "prompt": "Redirects through an HTTP proxy (ProxyManager with an http:// proxy and http:// URLs) send the wrong headers.\n\n- If http://one.test/start redirects to http://one.test/end, the Authorization and Cookie headers are dropped, although it is the same site.\n- If it redirects to a URL on the proxy's own address, Authorization is sent there, although it is another site.\n- After a redirect to another site, the Host header still has the name of the first site.\n\nWhether headers are dropped should depend on the site that was asked and the site it redirects to, as it does without a proxy. The Host header should always fit the site that gets the request. That goes for requests without a proxy too: if I set my own Host header, it should stay for redirects on the same site and not be sent to another site. The remove_headers_on_redirect setting should keep working.",
+  "tags": [
+    "open-source",
+    "http",
+    "security"
+  ],
+  "tests": [
+    "checks/test_redirect_headers.py"
+  ]
+}

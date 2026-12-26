@@ -1,0 +1,12 @@
+{
+  "prompt": "optimize() sometimes returns a query that gives different rows when joins are in parentheses. For example, with the schema {\"r\": {\"a\": \"INT\", \"b\": \"INT\"}, \"s\": {\"a\": \"INT\", \"c\": \"INT\"}}:\n\nSELECT x.a, y.v, z.a FROM (r AS x JOIN (SELECT a, c AS v FROM s WHERE c = 1) AS y ON x.a = y.a) FULL JOIN r AS z ON x.a = z.a\n\nThe optimized query has the filter in the outer WHERE, so the rows of z without a match are gone. I get wrong rows with other joins and other places for the filter too. Please fix it for all of them. Where it is safe, subqueries should still be merged and filters should still be pushed down, as now.",
+  "tags": [
+    "open-source",
+    "large-repo",
+    "sql"
+  ],
+  "tests": [
+    "tests/test_nested_join_filters.py",
+    "tests/test_optimizer.py"
+  ]
+}

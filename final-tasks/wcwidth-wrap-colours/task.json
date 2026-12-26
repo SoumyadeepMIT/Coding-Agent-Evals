@@ -1,0 +1,12 @@
+{
+  "prompt": "wrap() gives different lines when the text has colours. With drop_whitespace on, which is the default, there should be no space at the end of a line. But wrap(\"a \\x1b[31mlongword\\x1b[0m\", 2) gives a first line that still has the space after the a, just before the colour code. Without the colour codes the first line is \"a\". If I take the colour codes out of the result, I should always get the same lines as for the plain text. The colour codes themselves must stay.\n\nA second problem: with control_codes=\"strict\", wrap() raises an error for a text with a line break, such as wrap(\"a\\nb\", 10, replace_whitespace=False, control_codes=\"strict\"). It should give [\"a\", \"b\"], as it does without strict. The same goes for the other characters that always break a line. With line_break=\"ascii\" it should still raise.",
+  "tags": [
+    "open-source",
+    "text",
+    "unicode"
+  ],
+  "tests": [
+    "tests/test_textwrap.py",
+    "tests/test_wrap_colours.py"
+  ]
+}

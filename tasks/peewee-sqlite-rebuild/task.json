@@ -1,0 +1,10 @@
+{
+  "prompt": "I use playhouse.migrate with SQLite. SQLite can't do every kind of ALTER TABLE, so for some operations the migrator builds a new table and copies the rows over. After such a migration other things about my table are broken. For example, after migrate(migrator.add_column_default('item', 'qty', 7)) the triggers on item are gone, a STRICT table isn't STRICT anymore, and a WITHOUT ROWID table has a rowid again. Text inside the table definition gets damaged too: another column with DEFAULT 'two  spaces' comes back with one space, and some defaults with commas or parentheses make the migration crash. drop_column_default doesn't always remove the whole default either. Please fix it. After a migration, only the thing I asked for should be different.",
+  "tags": [
+    "open-source",
+    "sql"
+  ],
+  "tests": [
+    "tests/test_sqlite_rebuild.py"
+  ]
+}

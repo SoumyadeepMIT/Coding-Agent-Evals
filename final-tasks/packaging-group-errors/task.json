@@ -1,0 +1,12 @@
+{
+  "prompt": "When a [dependency-groups] table has several mistakes, resolve_dependency_groups() and DependencyGroupResolver.resolve() don't report them properly. They raise an ExceptionGroup, which should hold every problem in the group I ask for and in all the groups it includes, directly or not, each exactly once. Instead:\n\n- After the first mistake, later ones are missing. With root including bad and wrapper, and wrapper including also-bad, only the mistake in bad is reported. If root itself has a mistake, the groups it includes aren't checked at all, and a cycle isn't reported either.\n- If a group includes the same broken group twice, its mistake is reported twice.\n- Calling resolve() again on the same resolver, for the same or another group, can give different errors from a new resolver. For a includes b and b includes a, resolve(\"b\") after resolve(\"a\") should report the cycle as \"while resolving b: b -> a, a -> b\".\n- A group that includes itself with another spelling, such as group1 and Group1, should be reported as \"group1 includes itself\".\n\nGroups without mistakes must still resolve to the same requirements in the same order.",
+  "tags": [
+    "open-source",
+    "packaging",
+    "error-messages"
+  ],
+  "tests": [
+    "tests/test_dependency_groups.py",
+    "tests/test_group_errors.py"
+  ]
+}

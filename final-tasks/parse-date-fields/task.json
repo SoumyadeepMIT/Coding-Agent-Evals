@@ -1,0 +1,11 @@
+{
+  "prompt": "Several things go wrong when I read dates and times with this library:\n\n1. If a pattern has %z in it, the fields after it are wrong. parse(\"{:%Y-%m-%d %H:%M:%S%z}|{}\", \"2020-03-04 05:06:07+0200|abc\") should give \"abc\" for the second field. Named fields, types such as {:d}, and spans after it have the same problem.\n2. Lowercase am and pm match but are ignored: parse(\"{:tt}\", \"10:21:36 pm\") gives 10:21:36 in the morning. A lowercase z for UTC, as in 2023-01-15T10:30:00z with {:ti}, doesn't work either.\n3. When the pattern has no year, the current year is used, but in a leap year that fails. \"{:%m-%d}\" can't read 02-29, and \"{:%j}\" with 60 gives 1 March instead of 29 February.\n\nPlease fix all three.",
+  "tags": [
+    "open-source",
+    "small-repo",
+    "dates"
+  ],
+  "tests": [
+    "tests"
+  ]
+}
