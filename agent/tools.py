@@ -56,7 +56,14 @@ TOOLS: list[dict] = [
     },
     {
         "name": "run_command",
-        "description": "Run a shell command in the project folder. The command is a string. The output is the stdout and stderr combined. The command is run in a sandbox, so it cannot access the network or files outside the project folder.",
+        "description": (
+            "Run a shell command in the project folder and return its output. "
+            "Each command runs in a new container and is stopped after 30 seconds, "
+            "so run only the tests you need, not a slow full test suite. "
+            "Only files in the project folder are kept between commands. "
+            "Files in /tmp, background processes and shell variables are lost. "
+            "There is no network, so you can't install packages."
+        ),
         "input_schema": {
             "type": "object",
             "properties": {

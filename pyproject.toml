@@ -3,7 +3,10 @@ name = "agent-lab"
 version = "0.1.0"
 description = "A coding agent written on the raw Claude API, and the harness that measures it"
 requires-python = ">=3.11"
-dependencies = ["anthropic>=2.24"]
+dependencies = [
+    "anthropic>=2.24",
+    "mcp>=2.4.1",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]

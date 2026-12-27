@@ -1,0 +1,5 @@
+[
+  {"name": "api", "checks": 1440, "ok": 1439},
+  {"name": "website", "checks": 1440, "ok": 1440},
+  {"name": "search", "checks": 0, "ok": 0}
+]

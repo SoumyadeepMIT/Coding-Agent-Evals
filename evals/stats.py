@@ -10,6 +10,10 @@ PRICES = {
         "small": (2.00, 10.00, 2.50, 0.10),
         "large": (2.00, 10.00, 2.50, 0.10),  # same price for long prompts
     },
+    "claude-haiku-4-5": {
+        "small": (1.00, 5.00, 1.25, 0.10),
+        "large": (1.00, 5.00, 1.25, 0.10),
+    },
 }
 
 

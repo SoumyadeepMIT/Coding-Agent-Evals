@@ -1,0 +1,7 @@
+[
+  {"id": "p1", "kind": "sale", "cents": 12000, "status": "done"},
+  {"id": "p2", "kind": "sale", "cents": 4550, "status": "done"},
+  {"id": "p3", "kind": "refund", "cents": 2000, "status": "done"},
+  {"id": "p4", "kind": "sale", "cents": 9900, "status": "cancelled"},
+  {"id": "p5", "kind": "refund", "cents": 500, "status": "cancelled"}
+]

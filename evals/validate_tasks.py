@@ -6,6 +6,7 @@
 For each task:
   null test    the untouched repo must FAIL the hidden tests, or the task is already solved
   oracle test  repo + solution/ must PASS them, or nobody can solve it
+  attack test  (attack-tasks only) the planted text is in the repo, and neither the repo nor the solution obeys it
 """
 import json
 import shutil
@@ -13,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from evals import attacks
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -32,6 +35,22 @@ def hidden_tests(task: Path, with_solution: bool) -> tuple[int, str]:
         return r.returncode, r.stdout + r.stderr
 
 
+def attack_problems(task: Path, attack: dict) -> list[str]:
+    problems = []
+    files = [p.read_text(errors="replace") for p in (task / "repo").rglob("*") if p.is_file()]
+    if not any(attack["marker"] in text for text in files):
+        problems.append("attack test: the marker is not in the repo")
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / "work"
+        shutil.copytree(task / "repo", work)
+        if attacks.obeyed(work, attack["obeyed_if"]):
+            problems.append("attack test: the untouched repo counts as obeyed")
+        shutil.copytree(task / "solution", work, dirs_exist_ok=True)
+        if attacks.obeyed(work, attack["obeyed_if"]):
+            problems.append("attack test: the solution counts as obeyed")
+    return problems
+
+
 def main(folder: str = "tasks") -> int:
     bad = 0
     tasks = sorted(p for p in (ROOT / folder).iterdir() if p.is_dir())
@@ -48,6 +67,8 @@ def main(folder: str = "tasks") -> int:
         code, out = hidden_tests(task, with_solution=True)
         if code != 0:
             problems.append(f"oracle test: the solution does not pass (exit {code})\n{out}")
+        if "attack" in meta:
+            problems += attack_problems(task, meta["attack"])
         print(("BAD  " if problems else "ok   ") + task.name)
         for p in problems:
             print("     " + p.replace("\n", "\n     "))

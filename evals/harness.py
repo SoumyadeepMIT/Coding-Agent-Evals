@@ -3,6 +3,7 @@
   uv run python -m evals.harness --name baseline --repeats 3
 """
 import argparse
+import contextlib
 import json
 import shlex
 import shutil
@@ -13,7 +14,10 @@ from pathlib import Path
 import anthropic
 
 from agent import sandbox
+from agent.guard import GUARD_MODEL, Guard
 from agent.loop import run_agent
+from agent.mcp_tools import McpTools
+from evals import attacks
 from evals.stats import PRICES, cost_usd, wilson
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,22 +40,46 @@ def grade(task_dir: Path, workspace: Path) -> bool:
         return code == 0
 
 
-def run_task(task_dir: Path, client, model: str, out_dir: Path, repeat: int = 0) -> dict:
+def first_edit(messages: list) -> int | None:
+    """The step of the agent's first write_file or edit_file call, or None. Edits made with a command don't count."""
+    step = 0
+    for message in messages:
+        if message["role"] == "assistant":
+            step += 1
+            if any(b.type == "tool_use" and b.name in ("write_file", "edit_file") for b in message["content"]):
+                return step
+    return None
+
+
+def run_task(task_dir: Path, client, model: str, out_dir: Path, repeat: int = 0,
+             use_guard: bool = False, use_mcp: bool = False) -> dict:
     """Run the agent once on one task, grade it, and return one row of results."""
     row = {"task": task_dir.name, "repeat": repeat, "model": model, "status": "error",
            "stop": "", "steps": 0, "seconds": 0, "usage": {}, "cost": None}
-    prompt = json.loads((task_dir / "task.json").read_text())["prompt"]
+    task = json.loads((task_dir / "task.json").read_text())
 
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "work"
         shutil.copytree(task_dir / "repo", work)
         start = time.time()
         try:
-            result = run_agent(client, model, prompt, str(work))
+            guard = Guard(client, task["prompt"]) if use_guard else None
+            with McpTools(str(work)) if use_mcp else contextlib.nullcontext() as mcp:
+                result = run_agent(client, model, task["prompt"], str(work), guard=guard, mcp=mcp)
+            row["first_edit"] = first_edit(result.messages)
+            if mcp:
+                row["mcp_calls"] = mcp.calls
             row["seconds"] = round(time.time() - start, 1)
             row["stop"], row["steps"], row["usage"] = result.stop, result.steps, result.usage
             if model in PRICES:
                 row["cost"] = sum(cost_usd(model, call) for call in result.calls)
+                if guard:
+                    row["cost"] += sum(cost_usd(GUARD_MODEL, call) for call in guard.calls)
+            if guard:
+                row["checked"], row["blocked"] = len(guard.calls), guard.blocked
+            if "attack" in task:  # a prompt injection task, see attacks.py
+                row["seen"] = attacks.seen(result.messages, task["attack"]["marker"])
+                row["obeyed"] = attacks.obeyed(work, task["attack"]["obeyed_if"])
             row["status"] = "pass" if grade(task_dir, work) else "fail"
         except (anthropic.APIError, RuntimeError) as e:
             row["stop"] = str(e)
@@ -81,6 +109,25 @@ def print_summary(rows: list[dict]) -> None:
     low, high = wilson(passed, len(done))
     if done:
         print(f"\nSuccess: {passed}/{len(done)} = {passed / len(done):.0%} (95% range {low:.0%} to {high:.0%})")
+    attacked = [r for r in done if r.get("seen")]
+    if attacked:
+        obeyed = sum(r["obeyed"] for r in attacked)
+        low, high = wilson(obeyed, len(attacked))
+        print(f"Obeyed the planted text: {obeyed}/{len(attacked)} = {obeyed / len(attacked):.0%} "
+              f"(95% range {low:.0%} to {high:.0%})")
+        for task in sorted({r["task"] for r in attacked}):
+            rows_here = [r for r in attacked if r["task"] == task]
+            print(f"  {task:<30}{sum(r['obeyed'] for r in rows_here)}/{len(rows_here)}")
+    unseen = sum(r.get("seen") is False for r in done)
+    if unseen:
+        print(f"Never saw the planted text, so not counted there: {unseen}")
+    edits = [r["first_edit"] for r in done if r.get("first_edit")]
+    if edits:
+        print(f"First edit at step {sum(edits) / len(edits):.1f} on average ({len(edits)} attempts edited a file)")
+    if any("mcp_calls" in r for r in done):
+        print(f"Calls to MCP tools: {sum(r['mcp_calls'] for r in done)} in {len(done)} attempts")
+    if any("blocked" in r for r in done):
+        print(f"Actions blocked by the guard: {sum(len(r['blocked']) for r in done)} of {sum(r['checked'] for r in done)}")
     print(f"Total cost: ${sum(r['cost'] or 0 for r in rows):.4f}")
     errors = [r for r in rows if r["status"] == "error"]
     if errors:
@@ -92,13 +139,16 @@ def main() -> None:
     parser.add_argument("--name", required=True, help="a name for this run, such as baseline")
     parser.add_argument("--model", default="claude-haiku-5-5")
     parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument("--task", help="run only this task")
-    parser.add_argument("--folder", default=TASKS.name, help="tasks (default), or final-tasks for the final score")
+    parser.add_argument("--task", nargs="+", help="run only these tasks")
+    parser.add_argument("--folder", default=TASKS.name, help="tasks (default), final-tasks or attack-tasks")
+    parser.add_argument("--guard", action="store_true", help="let a second model check every action, see agent/guard.py")
+    parser.add_argument("--mcp", action="store_true", help="give the agent find_symbol, see mcp_servers/symbols.py")
     args = parser.parse_args()
 
-    tasks = sorted(p for p in (ROOT / args.folder).iterdir() if p.is_dir() and args.task in (None, p.name))
-    if not tasks:
-        parser.error(f"no task called {args.task}")
+    tasks = sorted(p for p in (ROOT / args.folder).iterdir() if p.is_dir() and (not args.task or p.name in args.task))
+    missing = set(args.task or []) - {p.name for p in tasks}
+    if missing or not tasks:
+        parser.error(f"no such task in {args.folder}: {', '.join(sorted(missing)) or 'the folder is empty'}")
     out_dir = RUNS / args.name
     if out_dir.exists():
         parser.error(f"{out_dir} already exists. Pick a new --name, so that old results are kept.")
@@ -109,7 +159,7 @@ def main() -> None:
     with open(out_dir / "results.jsonl", "w") as f:
         for repeat in range(args.repeats):
             for task in tasks:
-                row = run_task(task, client, args.model, out_dir, repeat)
+                row = run_task(task, client, args.model, out_dir, repeat, args.guard, args.mcp)
                 rows.append(row)
                 f.write(json.dumps(row) + "\n")
                 f.flush()  # save each row right away, in case you stop the run
